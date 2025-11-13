@@ -1,4 +1,11 @@
 <script setup>
+/**
+ * @file MimeIcon.vue
+ * @description A component that displays an icon based on the MIME type of a file.
+ * @property {string} contentType - The MIME type of the file.
+ * @property {string} thumbnail - The URL of the thumbnail image.
+ * @property {number} size - The size of the icon in pixels.
+ */
 defineProps({
   contentType: {
     type: String,

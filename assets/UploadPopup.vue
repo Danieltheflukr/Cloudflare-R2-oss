@@ -1,4 +1,9 @@
 <script setup>
+/**
+ * @file UploadPopup.vue
+ * @description A popup component for uploading files and creating folders.
+ * @property {boolean} modelValue - A boolean indicating whether the popup is shown.
+ */
 defineProps({
   modelValue: Boolean,
 });

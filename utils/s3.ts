@@ -1,9 +1,20 @@
+/**
+ * Converts an ArrayBuffer to a hexadecimal string.
+ * @param {ArrayBuffer} arrayBuffer The ArrayBuffer to convert.
+ * @returns {string} The hexadecimal string representation of the ArrayBuffer.
+ */
 function arrayBufferToHex(arrayBuffer: ArrayBuffer) {
   return [...new Uint8Array(arrayBuffer)]
     .map((x) => x.toString(16).padStart(2, "0"))
     .join("");
 }
 
+/**
+ * Computes the HMAC-SHA256 signature of a message.
+ * @param {ArrayBuffer} secret The secret key to use for signing.
+ * @param {string | ArrayBuffer} message The message to sign.
+ * @returns {Promise<ArrayBuffer>} The HMAC-SHA256 signature.
+ */
 async function hmacSHA256(secret: ArrayBuffer, message: string | ArrayBuffer) {
   if (typeof message === "string") message = new TextEncoder().encode(message);
   const key = await crypto.subtle.importKey(
@@ -17,17 +28,33 @@ async function hmacSHA256(secret: ArrayBuffer, message: string | ArrayBuffer) {
   return signature;
 }
 
+/**
+ * A client for interacting with S3-compatible APIs, such as Cloudflare R2.
+ * It handles signing requests with AWS Signature Version 4.
+ */
 export class S3Client {
   accessKeyId: string;
   secretAccessKey: string;
   region: string;
 
+  /**
+   * Creates a new S3Client instance.
+   * @param {string} accessKeyId The S3 access key ID.
+   * @param {string} secretAccessKey The S3 secret access key.
+   * @param {string} [region='auto'] The AWS region.
+   */
   constructor(accessKeyId: string, secretAccessKey: string, region?: string) {
     this.accessKeyId = accessKeyId;
     this.secretAccessKey = secretAccessKey;
     this.region = region || "auto";
   }
 
+  /**
+   * Fetches a resource from S3, signing the request with AWS Signature Version 4.
+   * @param {string} input The URL of the resource to fetch.
+   * @param {RequestInit} [init] The request initialization options.
+   * @returns {Promise<Response>} The response from the S3 API.
+   */
   public async s3_fetch(input: string, init?: RequestInit) {
     init = init || {};
     const url = new URL(input);

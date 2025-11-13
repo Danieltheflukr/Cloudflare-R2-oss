@@ -1,4 +1,9 @@
 <script setup>
+/**
+ * @file Dialog.vue
+ * @description A simple dialog component.
+ * @property {boolean} modelValue - A boolean indicating whether the dialog is shown.
+ */
 defineProps({
   modelValue: Boolean,
 });

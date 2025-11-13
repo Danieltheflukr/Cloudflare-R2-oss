@@ -1,5 +1,14 @@
 import { notFound, parseBucketPath } from "@/utils/bucket";
 
+/**
+ * Handles GET requests to the /api/children/[[path]] endpoint.
+ * It lists the files and folders under the given path in the R2 bucket.
+ * @param {any} context The Cloudflare Worker context object.
+ * @property {Request} context.request The incoming request object.
+ * @property {any} context.env The environment variables.
+ * @property {any} context.params The request parameters.
+ * @returns {Promise<Response>} A Response object containing the list of files and folders, or an error message.
+ */
 export async function onRequestGet(context) {
   try {
     const [bucket, path] = parseBucketPath(context);

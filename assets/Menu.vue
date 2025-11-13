@@ -1,4 +1,10 @@
 <script setup>
+/**
+ * @file Menu.vue
+ * @description A simple menu component.
+ * @property {boolean} modelValue - A boolean indicating whether the menu is shown.
+ * @property {Array} items - The list of items to display in the menu.
+ */
 defineProps({
   modelValue: Boolean,
   items: {

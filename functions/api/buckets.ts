@@ -1,5 +1,13 @@
 import { S3Client } from "@/utils/s3";
 
+/**
+ * Get the current R2 bucket associated with the hostname.
+ * It also creates a CNAME file if it doesn't exist.
+ * @param {any} context The Cloudflare Worker context object.
+ * @property {Request} context.request The incoming request object.
+ * @property {any} context.env The environment variables.
+ * @returns {Promise<Response>} A Response object containing the name of the current bucket.
+ */
 async function getCurrentBucket(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -39,6 +47,15 @@ async function getCurrentBucket(context) {
   });
 }
 
+/**
+ * Handles GET requests to the /api/buckets endpoint.
+ * If the 'current' query parameter is present, it returns the current bucket.
+ * Otherwise, it lists all buckets.
+ * @param {any} context The Cloudflare Worker context object.
+ * @property {Request} context.request The incoming request object.
+ * @property {any} context.env The environment variables.
+ * @returns {Promise<Response>} A Response object containing the list of buckets or an error message.
+ */
 export async function onRequestGet(context) {
   try {
     const { request, env } = context;
