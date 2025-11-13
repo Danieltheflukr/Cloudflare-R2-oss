@@ -1,40 +1,126 @@
-# 利用Cloudflare R2 + Workers搭建在线网盘
+# FlareDrive
 
+FlareDrive is a web-based file manager that allows you to manage files stored in Cloudflare R2 buckets. It provides a simple and intuitive interface for uploading, downloading, renaming, and deleting files and folders.
 
-[汉化修改自/longern/FlareDrive](https://github.com/longern/FlareDrive)
+## Features
 
-增加了权限系统，支持多管理员，分别授权目录
+- File and folder management
+- Drag-and-drop file uploads
+- Thumbnail generation for images and videos
+- S3-compatible API
+- Customizable access control
 
-cloudflare R2是一个文件储存系统，配合Cloudflare Workers可以实现这样一个网盘系统
+## Getting Started
 
-[文件库 (oss.ljxnet.cn)](https://oss.ljxnet.cn/)
+### Prerequisites
 
+- [Node.js](https://nodejs.org/) (v16 or later)
+- [Wrangler](https://developers.cloudflare.com/workers/wrangler/get-started/)
+- A [Cloudflare account](https://dash.cloudflare.com/sign-up)
 
-### 搭建教程
+### Installation
 
+1. **Clone the repository:**
 
-1. fork该仓库
-2. 前往Cloudflare R2新建一个R2储存桶，并前往储存桶设置，允许公开访问，复制**公共存储桶 URL**
-3. 前往Cloudflare Pages新建一个站点，选择连接到Git
+   ```bash
+   git clone https://github.com/your-username/FlareDrive.git
+   cd FlareDrive
+   ```
 
-4.选择刚刚fork的仓库，点击开始设置
-5.项目名称可以修改，其他项目保持默认不动
+2. **Install dependencies:**
 
-6.展开环境变量，添加
+   ```bash
+   npm install
+   ```
 
-| 变量名称| 值|
-| --- | --- |
-| PUBURL | 复制的**公共存储桶URL** |
-| GUEST | public/ |
-| admin:123456 | * |
-| user1:123456 | user1/,userPublic/ |
+3. **Configure environment variables:**
 
-以此类推，GUEST代表游客的允许写入目录
+   Create a `.dev.vars` file in the root of the project and add the following environment variables:
 
-管理员则以`账号:密码`的形式设置，值代表其允许写入的目录，用`,`隔开，**请勿在前后加逗号，否则会授予所有目录的写入权限**
+   ```
+   AWS_ACCESS_KEY_ID=<your-aws-access-key-id>
+   AWS_SECRET_ACCESS_KEY=<your-aws-secret-access-key>
+   CF_ACCOUNT_ID=<your-cloudflare-account-id>
+   ```
 
-设置好后点击**开始部署**
+   You can find your Cloudflare account ID in the Cloudflare dashboard. You will also need to create an R2 bucket and an S3 API token with read and write permissions.
 
-7.前往Pages->cloudflare-r2-oss->设置->函数->R2 存储桶绑定,绑定R2存储桶,变量名称`BUCKET`
+4. **Run the development server:**
 
-8.在部署页面重新部署即可
+   ```bash
+   npm run dev
+   ```
+
+   This will start a local development server at `http://localhost:8788`.
+
+## Configuration
+
+### Environment Variables
+
+- `AWS_ACCESS_KEY_ID`: Your S3 API token's access key ID.
+- `AWS_SECRET_ACCESS_KEY`: Your S3 API token's secret access key.
+- `CF_ACCOUNT_ID`: Your Cloudflare account ID.
+- `GUEST`: A comma-separated list of paths that guest users are allowed to write to.
+- `<username>:<password>`: A comma-separated list of paths that a specific user is allowed to write to. For example, `admin:password=*` would give the user "admin" with the password "password" write access to all paths.
+
+### R2 Bucket Binding
+
+You will need to bind an R2 bucket to the `BUCKET` variable in your `wrangler.toml` file.
+
+```toml
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "<your-bucket-name>"
+```
+
+## Usage
+
+Once the application is running, you can access it in your web browser. You can perform the following actions:
+
+- **Upload files:** Drag and drop files from your computer onto the file manager, or click the upload button to select files.
+- **Create folders:** Click the "New Folder" button in the upload popup to create a new folder.
+- **Rename files and folders:** Right-click on a file or folder and select "Rename" from the context menu.
+- **Delete files and folders:** Right-click on a file or folder and select "Delete" from the context menu.
+- **Copy and paste files:** Right-click on a file and select "Copy", then right-click in a different directory and select "Paste".
+- **Download files:** Right-click on a file and select "Download" from the context menu.
+- **Copy links:** Right-click on a file or folder and select "Copy Link" to copy a shareable link to the clipboard.
+
+## Project Structure
+
+```
+.
+├── assets/
+│   ├── App.vue
+│   ├── Dialog.vue
+│   ├── Menu.vue
+│   ├── MimeIcon.vue
+│   └── UploadPopup.vue
+├── functions/
+│   ├── api/
+│   │   ├── buckets.ts
+│   │   ├── children/
+│   │   │   └── [[path]].ts
+│   │   └── write/
+│   └── raw/
+│       └── [[path]].ts
+├── utils/
+│   ├── auth.ts
+│   ├── bucket.ts
+│   └── s3.ts
+├── .gitignore
+├── 404.html
+├── README.md
+├── index.html
+├── package-lock.json
+├── package.json
+├── robots.txt
+└── tsconfig.json
+```
+
+- **`assets/`**: Contains the Vue.js components for the frontend.
+- **`functions/`**: Contains the Cloudflare Workers for the backend API.
+- **`utils/`**: Contains utility functions that are shared between the frontend and backend.
+- **`index.html`**: The main HTML file for the application.
+- **`package.json`**: The project's dependencies and scripts.
+- **`wrangler.toml`**: The configuration file for the Cloudflare Worker.
+```

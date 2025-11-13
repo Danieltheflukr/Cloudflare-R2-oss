@@ -204,6 +204,12 @@
 </template>
 
 <script>
+/**
+ * @file App.vue
+ * @description The main application component for the file manager.
+ * @author [Author Name]
+ */
+
 import {
   generateThumbnail,
   blobDigest,
@@ -216,6 +222,21 @@ import MimeIcon from "./MimeIcon.vue";
 import UploadPopup from "./UploadPopup.vue";
 
 export default {
+  /**
+   * @property {string} cwd - The current working directory.
+   * @property {Array} files - The list of files in the current directory.
+   * @property {Array} folders - The list of folders in the current directory.
+   * @property {string|null} clipboard - The path of the file to be copied.
+   * @property {object|null} focusedItem - The file or folder that is currently focused.
+   * @property {boolean} loading - A boolean indicating whether the file list is being loaded.
+   * @property {string|null} order - The sorting order for the file list.
+   * @property {string} search - The search query.
+   * @property {boolean} showContextMenu - A boolean indicating whether the context menu is shown.
+   * @property {boolean} showMenu - A boolean indicating whether the main menu is shown.
+   * @property {boolean} showUploadPopup - A boolean indicating whether the upload popup is shown.
+   * @property {number|null} uploadProgress - The progress of the current upload.
+   * @property {Array} uploadQueue - The queue of files to be uploaded.
+   */
   data: () => ({
     cwd: new URL(window.location).searchParams.get("p") || "",
     files: [],
@@ -233,6 +254,9 @@ export default {
   }),
 
   computed: {
+    /**
+     * @returns {Array} The filtered list of files based on the search query.
+     */
     filteredFiles() {
       let files = this.files;
       if (this.search) {
@@ -243,6 +267,9 @@ export default {
       return files;
     },
 
+    /**
+     * @returns {Array} The filtered list of folders based on the search query.
+     */
     filteredFolders() {
       let folders = this.folders;
       if (this.search) {
@@ -253,11 +280,20 @@ export default {
   },
 
   methods: {
+    /**
+     * Copies a link to the clipboard.
+     * @param {string} link The link to copy.
+     */
     copyLink(link) {
       const url = new URL(link, window.location.origin);
       navigator.clipboard.writeText(url.toString());
     },
 
+    /**
+     * Copies a file from a source path to a target path.
+     * @param {string} source The source path of the file.
+     * @param {string} target The target path of the file.
+     */
     async copyPaste(source, target) {
       const uploadUrl = `/api/write/items/${target}`;
       await axios.put(uploadUrl, "", {
@@ -265,6 +301,9 @@ export default {
       });
     },
 
+    /**
+     * Creates a new folder in the current directory.
+     */
     async createFolder() {
       try {
         const folderName = window.prompt("请输入文件夹名称");
@@ -283,6 +322,9 @@ export default {
       }
     },
 
+    /**
+     * Fetches the list of files and folders from the server.
+     */
     fetchFiles() {
       this.files = [];
       this.folders = [];
@@ -303,6 +345,11 @@ export default {
         });
     },
 
+    /**
+     * Formats a file size in bytes into a human-readable string.
+     * @param {number} size The file size in bytes.
+     * @returns {string} The formatted file size.
+     */
     formatSize(size) {
       const units = ["B", "KB", "MB", "GB", "TB"];
       let i = 0;
@@ -313,6 +360,10 @@ export default {
       return `${size.toFixed(1)} ${units[i]}`;
     },
 
+    /**
+     * Handles the drop event for drag-and-drop file uploads.
+     * @param {DragEvent} ev The drop event.
+     */
     onDrop(ev) {
       let files;
       if (ev.dataTransfer.items) {
@@ -323,6 +374,10 @@ export default {
       this.uploadFiles(files);
     },
 
+    /**
+     * Handles the click event for the main menu.
+     * @param {string} text The text of the clicked menu item.
+     */
     onMenuClick(text) {
       switch (text) {
         case "名称A-Z":
@@ -348,6 +403,10 @@ export default {
       });
     },
 
+    /**
+     * Handles the click event for the upload button.
+     * @param {HTMLInputElement} fileElement The file input element.
+     */
     onUploadClicked(fileElement) {
       if (!fileElement.value) return;
       this.uploadFiles(fileElement.files);
@@ -355,10 +414,17 @@ export default {
       fileElement.value = null;
     },
 
+    /**
+     * Opens a file in a new tab for previewing.
+     * @param {string} filePath The path of the file to preview.
+     */
     preview(filePath){
       window.open(filePath);
     },
 
+    /**
+     * Pastes a file from the clipboard to the current directory.
+     */
     async pasteFile() {
       if (!this.clipboard) return;
       let newName = window.prompt("Rename to:");
@@ -368,6 +434,9 @@ export default {
       this.fetchFiles();
     },
 
+    /**
+     * Processes the upload queue, uploading one file at a time.
+     */
     async processUploadQueue() {
       if (!this.uploadQueue.length) {
         this.fetchFiles();
@@ -429,12 +498,20 @@ export default {
       setTimeout(this.processUploadQueue);
     },
 
+    /**
+     * Removes a file or folder.
+     * @param {string} key The key of the file or folder to remove.
+     */
     async removeFile(key) {
       if (!window.confirm(`确定要删除 ${key} 吗？`)) return;
       await axios.delete(`/api/write/items/${key}`);
       this.fetchFiles();
     },
 
+    /**
+     * Renames a file.
+     * @param {string} key The key of the file to rename.
+     */
     async renameFile(key) {
       const newName = window.prompt("重命名为:");
       if (!newName) return;
@@ -443,6 +520,10 @@ export default {
       this.fetchFiles();
     },
 
+    /**
+     * Moves a file or folder to a different directory.
+     * @param {string} key The key of the file or folder to move.
+     */
     async moveFile(key) {
       // 获取当前的目录结构
       const currentPath = this.cwd; // 当前所在目录
@@ -554,7 +635,11 @@ export default {
       }
     },
 
-    // 新增：递归获取目录下所有文件和子目录
+    /**
+     * Recursively gets all files and subdirectories under a given prefix.
+     * @param {string} prefix The prefix to search for.
+     * @returns {Promise<Array>} A list of all items under the prefix.
+     */
     async getAllItems(prefix) {
       const items = [];
       let marker = null;
@@ -591,6 +676,10 @@ export default {
       return items;
     },
 
+    /**
+     * Adds a list of files to the upload queue.
+     * @param {FileList} files The list of files to upload.
+     */
     uploadFiles(files) {
       if (this.cwd && !this.cwd.endsWith("/")) this.cwd += "/";
 

@@ -1,3 +1,11 @@
+/**
+ * Checks if the request is authorized to access a given path.
+ * It checks for a guest user and then for an authorized user.
+ * @param {any} context The Cloudflare Worker context object.
+ * @property {Request} context.request The incoming request object.
+ * @property {any} context.env The environment variables.
+ * @returns {boolean} A boolean indicating whether the request is authorized.
+ */
 export function get_auth_status(context) {
     var dopath = context.request.url.split("/api/write/items/")[1]
     if(context.env["GUEST"]){
